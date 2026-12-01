@@ -1,12 +1,14 @@
+export type ShareOutcome = 'shared' | 'downloaded' | 'cancelled';
+
 /** Opens the iOS share sheet with the file if supported, otherwise triggers a download. */
-export async function shareOrDownload(blob: Blob, fileName: string): Promise<void> {
+export async function shareOrDownload(blob: Blob, fileName: string): Promise<ShareOutcome> {
   const file = new File([blob], fileName, { type: blob.type });
   if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: fileName });
-      return;
+      return 'shared';
     } catch (err) {
-      if ((err as Error).name === 'AbortError') return;
+      if ((err as Error).name === 'AbortError') return 'cancelled';
       // other errors: fall back to download
     }
   }
@@ -18,4 +20,5 @@ export async function shareOrDownload(blob: Blob, fileName: string): Promise<voi
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  return 'downloaded';
 }

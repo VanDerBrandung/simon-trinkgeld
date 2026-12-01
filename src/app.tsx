@@ -8,6 +8,7 @@ import { Attendance } from './screens/Attendance';
 import { Overview } from './screens/Overview';
 import { Team } from './screens/Team';
 import { shiftDateFor } from './domain/format';
+import { saveBackup } from './export/backupFile';
 
 // Chart.js is only needed on the analytics tab: keep it out of the main bundle.
 const Analytics = lazy(() => import('./screens/Analytics').then((m) => ({ default: m.Analytics })));
@@ -20,6 +21,8 @@ type View =
 export function App() {
   const [data, update] = useAppData();
   const [view, setView] = useState<View>({ tab: 'shifts' });
+  // Re-render the shift list after a backup so the reminder disappears.
+  const [, setBackupTick] = useState(0);
 
   if ('tab' in view) {
     return (
@@ -29,6 +32,11 @@ export function App() {
             data={data}
             update={update}
             onOpen={(shiftId) => setView({ screen: 'overview', shiftId })}
+            onBackup={() => {
+              saveBackup(data)
+                .then((saved) => { if (saved) setBackupTick((n) => n + 1); })
+                .catch((err: Error) => alert(`Backup fehlgeschlagen: ${err.message}`));
+            }}
             onNew={() => {
               const { data: next, shiftId } = createShift(data, shiftDateFor(new Date()), data.team.map((p) => p.id));
               update(() => next);

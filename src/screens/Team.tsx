@@ -5,11 +5,12 @@ import type { Update } from '../storage/useAppData';
 import { PlusIcon } from '../components/Icons';
 import { Segmented } from '../components/Segmented';
 import { SortableList } from '../components/SortableList';
+import { BackupPanel } from '../components/BackupPanel';
 
-type Mode = 'people' | 'positions';
+type Mode = 'people' | 'positions' | 'data';
 
-export function Team({ data, update }: { data: AppData; update: Update }) {
-  const [mode, setMode] = useState<Mode>('people');
+export function Team({ data, update, initialMode = 'people' }: { data: AppData; update: Update; initialMode?: Mode }) {
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [draft, setDraft] = useState('');
   const people = mode === 'people';
 
@@ -33,8 +34,10 @@ export function Team({ data, update }: { data: AppData; update: Update }) {
           label="Liste wählen"
           value={mode}
           onChange={(m) => { setMode(m); setDraft(''); }}
-          options={[{ value: 'people', label: 'Personen' }, { value: 'positions', label: 'Positionen' }]}
+          options={[{ value: 'people', label: 'Personen' }, { value: 'positions', label: 'Positionen' }, { value: 'data', label: 'Daten' }]}
         />
+        {mode === 'data' ? <BackupPanel data={data} update={update} /> : (
+        <>
         <form class="add-row" onSubmit={add}>
           <label for="new-name" class="visually-hidden">{people ? 'Neue Person' : 'Neue Position'}</label>
           <input id="new-name" class="input" type="text" placeholder={people ? 'Name hinzufügen' : 'Position hinzufügen'} autoComplete="off" value={draft} onInput={(e) => setDraft(e.currentTarget.value)} />
@@ -73,6 +76,8 @@ export function Team({ data, update }: { data: AppData; update: Update }) {
               : 'Positionen sind optional – z. B. Auffüller arbeiten ohne Position.'}
           </p>
         </div>
+        </>
+        )}
       </div>
     </>
   );
