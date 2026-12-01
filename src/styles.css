@@ -1,0 +1,16 @@
+:root {
+  --bg: #0b0b0b;
+  --surface: #171717;
+  --surface-2: #232323;
+  --border: #262626;
+  --text: #e7e5e0;
+  --muted: #9a9893;
+  --icon-muted: #7a7976;
+  color-scheme: dark;
+  font-family: Montserrat, Jost, 'Avenir Next', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-text-size-adjust: 100%;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); }
