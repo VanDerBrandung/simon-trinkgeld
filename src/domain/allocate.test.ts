@@ -32,7 +32,7 @@ test('always distributes exactly the total (random cases)', () => {
     const total = Math.floor(rand() * 100001);
     const n = 1 + Math.floor(rand() * 12);
     const hours: number[] = Array.from({ length: n }, () => Math.floor(rand() * 49) / 4);
-    if (hours.every((h) => h === 0)) hours[0] = 1;
+    if (!hours.some((h) => h > 0)) hours[0] = 1;
     const shares = allocate(total, hours);
     expect(sum(shares)).toBe(total);
     shares.forEach((s) => expect(s).toBeGreaterThanOrEqual(0));
