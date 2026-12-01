@@ -5,13 +5,17 @@ import { formatDate, formatEuro } from '../domain/format';
 import { shiftMinutes } from '../domain/shift';
 import { formatMinutesAsHours } from '../domain/time';
 import type { Update } from '../storage/useAppData';
+import { backupDue, daysSince } from '../domain/backup';
+import { getLastBackup } from '../storage/backupMeta';
 import { ChevronIcon, PlusIcon, TrashIcon } from '../components/Icons';
 
-type Props = { data: AppData; update: Update; onNew: () => void; onOpen: (shiftId: string) => void };
+type Props = { data: AppData; update: Update; onNew: () => void; onOpen: (shiftId: string) => void; onBackup: () => void };
 
-export function ShiftList({ data, update, onNew, onOpen }: Props) {
+export function ShiftList({ data, update, onNew, onOpen, onBackup }: Props) {
   const [editing, setEditing] = useState(false);
   const shifts = sortedShifts(data);
+  const lastBackup = getLastBackup();
+  const due = backupDue(lastBackup, new Date(), shifts.length > 0);
 
   return (
     <>
@@ -28,6 +32,12 @@ export function ShiftList({ data, update, onNew, onOpen }: Props) {
         </div>
       </header>
       <div class="scroll">
+        {due && (
+          <button type="button" class="backup-banner" onClick={onBackup}>
+            <span>{lastBackup ? `Letztes Backup vor ${daysSince(lastBackup, new Date())} Tagen` : 'Noch kein Backup'}</span>
+            <strong>Jetzt sichern</strong>
+          </button>
+        )}
         {shifts.length === 0 && (
           <div class="empty">
             <p>Noch keine Schichten.</p>

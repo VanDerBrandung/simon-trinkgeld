@@ -12,6 +12,12 @@ Kleine iPhone-Web-App (PWA) für die Schichtleitung: Schichten mit Beginn, Ende 
 
 > Hinweis zum Update: Beim Umstieg auf Zeiten und Positionen werden zuvor gespeicherte Schichten verworfen, das Team bleibt erhalten.
 
+## Daten sichern
+
+Alle Daten liegen nur auf dem iPhone. Unter **Einstellungen → Daten** erstellt „Backup sichern“ eine Datei (`schichtbuch-backup-JJJJ-MM-TT.json`) mit Team, Positionen und allen Schichten – am besten in iCloud Drive ablegen. Ist das letzte Backup älter als 14 Tage, erinnert die Schichtliste daran.
+
+„Backup importieren“ spielt eine solche Datei wieder ein (z. B. auf einem neuen iPhone). Vorhandene Daten bleiben erhalten; zugeordnet wird über interne Kennungen, sodass keine Doppelten entstehen. Bei derselben Schicht gewinnt die zuletzt bearbeitete Fassung. Hinweis: Wer lokal gelöscht wurde, aber noch im Backup steht, ist nach dem Import wieder da.
+
 ## Auf dem iPhone installieren
 
 1. In **Safari** öffnen: <https://vanderbrandung.github.io/simon-trinkgeld/>
