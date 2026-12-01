@@ -56,7 +56,7 @@
 - [ ] **Step 1: Failing tests**
   - `parseDecimal`: `"7,5"→7.5`, `"7.5"→7.5`, `" 8 "→8`, `""→null`, `"abc"→null`, `"-1"→null`.
   - `parseEuroToCents`: `"186,50"→18650`, `"186.5"→18650`, `"186,50 €"→18650`, `"1.234,50"→123450`, `"0"→0`, `"x"→null`.
-  - `allocate(18650,[8,6,7.5,4])` → `[5851,4388,5486,2925]` and sum 18650.
+  - `allocate(18650,[8,6,7.5,4])` → `[5851,4388,5485,2926]` and sum 18650.
   - `allocate(100,[1,1,1])` → `[34,33,33]` (tie → earlier wins).
   - `allocate(1000,[0,0])` → `[0,0]`; `allocate(1000,[])` → `[]`; `allocate(999,[2,0,1])` → `[666,0,333]`.
   - Property: for 200 random cases (total 0–100000, 1–12 people, hours 0–12 in 0.25 steps, at least one > 0) sum equals total and every share ≥ 0.
