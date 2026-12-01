@@ -1,18 +1,22 @@
-import { CalendarIcon, PeopleIcon } from './Icons';
+import { CalendarIcon, ChartIcon, PeopleIcon } from './Icons';
 
-export type Tab = 'shifts' | 'team';
+export type Tab = 'shifts' | 'analytics' | 'team';
+
+const TABS: { tab: Tab; label: string; Icon: () => preact.JSX.Element }[] = [
+  { tab: 'shifts', label: 'Schichten', Icon: CalendarIcon },
+  { tab: 'analytics', label: 'Auswertung', Icon: ChartIcon },
+  { tab: 'team', label: 'Team', Icon: PeopleIcon },
+];
 
 export function TabBar({ active, onSelect }: { active: Tab; onSelect: (t: Tab) => void }) {
   return (
     <nav class="tabbar" aria-label="Bereiche">
-      <button type="button" class={active === 'shifts' ? 'active' : ''} aria-current={active === 'shifts' ? 'page' : undefined} onClick={() => onSelect('shifts')}>
-        <CalendarIcon />
-        Schichten
-      </button>
-      <button type="button" class={active === 'team' ? 'active' : ''} aria-current={active === 'team' ? 'page' : undefined} onClick={() => onSelect('team')}>
-        <PeopleIcon />
-        Team
-      </button>
+      {TABS.map(({ tab, label, Icon }) => (
+        <button key={tab} type="button" class={active === tab ? 'active' : ''} aria-current={active === tab ? 'page' : undefined} onClick={() => onSelect(tab)}>
+          <Icon />
+          {label}
+        </button>
+      ))}
     </nav>
   );
 }

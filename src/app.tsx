@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { lazy, Suspense } from 'preact/compat';
 import { createShift, deleteShift } from './domain/actions';
 import { useAppData } from './storage/useAppData';
 import { TabBar, type Tab } from './components/TabBar';
@@ -6,16 +7,15 @@ import { ShiftList } from './screens/ShiftList';
 import { Attendance } from './screens/Attendance';
 import { Overview } from './screens/Overview';
 import { Team } from './screens/Team';
+import { shiftDateFor } from './domain/format';
+
+// Chart.js is only needed on the analytics tab: keep it out of the main bundle.
+const Analytics = lazy(() => import('./screens/Analytics').then((m) => ({ default: m.Analytics })));
 
 type View =
   | { tab: Tab }
   | { screen: 'attendance'; shiftId: string; isNew: boolean }
   | { screen: 'overview'; shiftId: string };
-
-function todayIso(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
 
 export function App() {
   const [data, update] = useAppData();
@@ -30,11 +30,15 @@ export function App() {
             update={update}
             onOpen={(shiftId) => setView({ screen: 'overview', shiftId })}
             onNew={() => {
-              const { data: next, shiftId } = createShift(data, todayIso(), data.team.map((p) => p.id));
+              const { data: next, shiftId } = createShift(data, shiftDateFor(new Date()), data.team.map((p) => p.id));
               update(() => next);
               setView({ screen: 'attendance', shiftId, isNew: true });
             }}
           />
+        ) : view.tab === 'analytics' ? (
+          <Suspense fallback={<div class="scroll"><p class="empty muted">Lade …</p></div>}>
+            <Analytics data={data} />
+          </Suspense>
         ) : (
           <Team data={data} update={update} />
         )}
@@ -53,7 +57,7 @@ export function App() {
           onBack={() => {
             // A freshly created shift that is left without entering anything is discarded.
             const s = data.shifts.find((x) => x.id === view.shiftId);
-            if (view.isNew && s && s.totalCents === 0 && s.entries.every((e) => e.hours === 0)) {
+            if (view.isNew && s && s.totalCents === 0 && s.entries.every((e) => e.positionId === null && e.start === s.defaultStart && e.end === s.defaultEnd)) {
               update((d) => deleteShift(d, view.shiftId));
             }
             setView({ tab: 'shifts' });

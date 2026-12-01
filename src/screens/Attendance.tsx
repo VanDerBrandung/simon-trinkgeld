@@ -1,7 +1,8 @@
 import type { AppData } from '../domain/types';
-import { setAttendance, setShiftDate } from '../domain/actions';
+import { setAttendance, setShiftDate, setShiftDefaults } from '../domain/actions';
 import type { Update } from '../storage/useAppData';
 import { BackIcon, CheckIcon } from '../components/Icons';
+import { TimeField } from '../components/TimeField';
 
 type Props = { data: AppData; update: Update; shiftId: string; onBack: () => void; onNext: () => void; onTeam: () => void };
 
@@ -38,6 +39,34 @@ export function Attendance({ data, update, shiftId, onBack, onNext, onTeam }: Pr
               else e.currentTarget.value = shift.date;
             }}
           />
+        </div>
+        <div class="time-pair">
+          <div class="field">
+            <label for="default-start" class="section-label">Standard-Beginn</label>
+            <TimeField
+              id="default-start"
+              class="input"
+              aria-label="Standard-Beginn"
+              value={shift.defaultStart}
+              onCommit={(v) => update((d) => {
+                const cur = d.shifts.find((x) => x.id === shiftId);
+                return cur ? setShiftDefaults(d, shiftId, v, cur.defaultEnd) : d;
+              })}
+            />
+          </div>
+          <div class="field">
+            <label for="default-end" class="section-label">Standard-Ende</label>
+            <TimeField
+              id="default-end"
+              class="input"
+              aria-label="Standard-Ende"
+              value={shift.defaultEnd}
+              onCommit={(v) => update((d) => {
+                const cur = d.shifts.find((x) => x.id === shiftId);
+                return cur ? setShiftDefaults(d, shiftId, cur.defaultStart, v) : d;
+              })}
+            />
+          </div>
         </div>
         <div class="field">
           <div class="section-label row">

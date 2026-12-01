@@ -1,7 +1,9 @@
 import { useState } from 'preact/hooks';
 import type { AppData } from '../domain/types';
 import { deleteShift, sortedShifts } from '../domain/actions';
-import { formatDate, formatEuro, formatHours } from '../domain/format';
+import { formatDate, formatEuro } from '../domain/format';
+import { shiftMinutes } from '../domain/shift';
+import { formatMinutesAsHours } from '../domain/time';
 import type { Update } from '../storage/useAppData';
 import { ChevronIcon, PlusIcon, TrashIcon } from '../components/Icons';
 
@@ -15,7 +17,7 @@ export function ShiftList({ data, update, onNew, onOpen }: Props) {
     <>
       <header class="header">
         <div>
-          <span class="eyebrow">Trinkgeld</span>
+          <span class="eyebrow">Schichtbuch</span>
           <h1>Schichten</h1>
         </div>
         <div class="header-actions">
@@ -34,13 +36,13 @@ export function ShiftList({ data, update, onNew, onOpen }: Props) {
         )}
         <ul class="card-list">
           {shifts.map((s) => {
-            const hours = s.entries.reduce((a, e) => a + e.hours, 0);
+            const minutes = shiftMinutes(s);
             return (
               <li key={s.id} class="shift-row">
                 <button type="button" class="shift-card" onClick={() => onOpen(s.id)}>
                   <span class="shift-main">
                     <strong>{formatDate(s.date)}</strong>
-                    <small>{s.entries.length} {s.entries.length === 1 ? 'Person' : 'Personen'} · {formatHours(hours)} Std.</small>
+                    <small>{s.entries.length} {s.entries.length === 1 ? 'Person' : 'Personen'} · {formatMinutesAsHours(minutes)} Std.</small>
                   </span>
                   <span class="amount">{formatEuro(s.totalCents)}</span>
                   <ChevronIcon />

@@ -1,12 +1,16 @@
-# Trinkgeld
+# Schichtbuch – Schichtplanung & Auswertung
 
-Kleine iPhone-Web-App (PWA), die das Trinkgeld einer Schicht nach Arbeitsstunden auf alle verteilt, die gearbeitet haben.
+Kleine iPhone-Web-App (PWA) für die Schichtleitung: Schichten mit Beginn, Ende und Position erfassen, das Trinkgeld nach Arbeitszeit verteilen und auswerten, wer wie oft wo gearbeitet hat. Auf dem Home-Bildschirm heißt sie „Schichtbuch“.
 
 - Team-Stammliste: hinzufügen, entfernen, per Ziehen sortieren
-- Schicht: Datum frei wählbar, abhaken wer da war, Stunden pro Person eintragen
-- Gesamttrinkgeld eintragen → Anteile werden live berechnet (nur nach Stunden, auf den Cent gerundet, Summe stimmt immer exakt)
-- Export pro Schicht als PDF (eine Übersicht für alle) und CSV (für Excel)
+- Optionale Positionen (Standard: Mainfloor 1–5, Boiler 1–4), pflegbar unter Team → Positionen
+- Schicht: Datum frei wählbar, abhaken wer da war, pro Person Beginn und Ende eintragen (auch über Mitternacht, z. B. 22:00–06:00) und optional eine Position wählen
+- Gesamttrinkgeld eintragen → Anteile werden live berechnet (nur nach Arbeitszeit in Minuten, auf den Cent gerundet, Summe stimmt immer exakt)
+- Auswertung mit Zeitraum: Kennzahlen, Diagramm „Wer wie oft“, Tabelle „Wer wo“ und Details pro Person
+- Export pro Schicht als PDF (eine Übersicht für alle) und CSV (für Excel), jeweils mit Position und Zeiten
 - Alle Daten bleiben lokal auf dem iPhone, es gibt keinen Server und keine Datenbank
+
+> Hinweis zum Update: Beim Umstieg auf Zeiten und Positionen werden zuvor gespeicherte Schichten verworfen, das Team bleibt erhalten.
 
 ## Auf dem iPhone installieren
 
@@ -30,10 +34,10 @@ npm run preview  # Build lokal ansehen: http://localhost:4173/simon-trinkgeld/
 
 Aufbau:
 
-- `src/domain/` – Verteilung (`allocate`), Eingabe-Parsing, Formatierung, Zustandsänderungen
-- `src/storage/` – Speichern in `localStorage` (Schlüssel `trinkgeld:v1`)
+- `src/domain/` – Verteilung (`allocate`), Zeitrechnung (`time.ts`), Schichten (`shift.ts`), Auswertung (`analytics.ts`), Eingabe-Parsing, Formatierung, Zustandsänderungen
+- `src/storage/` – Speichern in `localStorage` (Schlüssel `trinkgeld:v2`)
 - `src/export/` – CSV, PDF (jsPDF), Teilen/Download
-- `src/screens/`, `src/components/` – Oberfläche (Preact)
+- `src/screens/`, `src/components/` – Oberfläche (Preact), Diagramme mit Chart.js
 
 Design und Plan: `docs/superpowers/specs/` und `docs/superpowers/plans/`.
 

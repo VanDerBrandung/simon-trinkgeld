@@ -9,6 +9,6 @@ import { ExportSheet } from './ExportSheet';
 afterEach(cleanup);
 
 test('starts loading the PDF library as soon as the sheet opens', () => {
-  render(<ExportSheet shift={{ id: 's', date: '2026-11-28', totalCents: 0, entries: [], createdAt: '', updatedAt: '' }} onClose={() => {}} />);
+  render(<ExportSheet shift={{ id: 's', date: '2026-11-28', defaultStart: '22:00', defaultEnd: '06:00', totalCents: 0, entries: [], createdAt: '', updatedAt: '' }} onClose={() => {}} />);
   expect(preloadPdfLibs).toHaveBeenCalledTimes(1);
 });

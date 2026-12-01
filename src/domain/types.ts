@@ -1,12 +1,25 @@
 export type Person = { id: string; name: string };
 
-/** One person's line in a shift. `name` is a snapshot taken when the person was added. */
-export type ShiftEntry = { personId: string; name: string; hours: number };
+export type Position = { id: string; name: string };
+
+/** One person's line in a shift. `name` and `positionName` are snapshots taken when set. */
+export type ShiftEntry = {
+  personId: string;
+  name: string;
+  positionId: string | null;
+  positionName: string | null;
+  /** "HH:MM", 24h. */
+  start: string;
+  /** "HH:MM", 24h. May be earlier than `start` when the shift runs past midnight. */
+  end: string;
+};
 
 export type Shift = {
   id: string;
-  /** Calendar date, YYYY-MM-DD. */
+  /** Calendar date the shift started on, YYYY-MM-DD. */
   date: string;
+  defaultStart: string;
+  defaultEnd: string;
   totalCents: number;
   entries: ShiftEntry[];
   createdAt: string;
@@ -14,8 +27,10 @@ export type Shift = {
 };
 
 export type AppData = {
-  version: 1;
+  version: 2;
   /** Array order is the display order. */
   team: Person[];
+  /** Array order is the display order. */
+  positions: Position[];
   shifts: Shift[];
 };
