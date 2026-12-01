@@ -3,6 +3,7 @@ import type { AppData, Person } from '../domain/types';
 
 export const STORAGE_KEY = 'trinkgeld:v2';
 export const LEGACY_KEY = 'trinkgeld:v1';
+export const LEGACY_BACKUP_KEY = 'trinkgeld:v1:backup';
 
 function isAppData(value: unknown): value is AppData {
   const v = value as AppData;
@@ -19,7 +20,10 @@ function isAppData(value: unknown): value is AppData {
 function readLegacyTeam(raw: string): Person[] | null {
   try {
     const v = JSON.parse(raw) as { version?: unknown; team?: unknown };
-    if (v && v.version === 1 && Array.isArray(v.team)) return v.team as Person[];
+    if (v && v.version === 1 && Array.isArray(v.team)) return (v.team as unknown[]).filter(
+        (p): p is Person =>
+          !!p && typeof (p as Person).id === 'string' && typeof (p as Person).name === 'string',
+      );
   } catch {
     // unreadable legacy data is ignored
   }
@@ -43,10 +47,15 @@ export function loadData(storage: Storage = localStorage): AppData {
   const legacy = storage.getItem(LEGACY_KEY);
   if (legacy === null) return emptyData();
   const team = readLegacyTeam(legacy);
-  storage.removeItem(LEGACY_KEY);
-  if (!team) return emptyData();
-  const data: AppData = { ...emptyData(), team };
-  saveData(data, storage);
+  const data: AppData = { ...emptyData(), team: team ?? [] };
+  try {
+    if (team) saveData(data, storage);
+    // Only after v2 is safely written: keep the raw v1 as a backup and drop the legacy key.
+    storage.setItem(LEGACY_BACKUP_KEY, legacy);
+    storage.removeItem(LEGACY_KEY);
+  } catch {
+    // Saving failed (quota/private mode): leave v1 untouched and continue in memory.
+  }
   return data;
 }
 

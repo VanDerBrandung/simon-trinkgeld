@@ -7,7 +7,7 @@ import { ShiftList } from './screens/ShiftList';
 import { Attendance } from './screens/Attendance';
 import { Overview } from './screens/Overview';
 import { Team } from './screens/Team';
-import { todayIso } from './domain/format';
+import { shiftDateFor } from './domain/format';
 
 // Chart.js is only needed on the analytics tab: keep it out of the main bundle.
 const Analytics = lazy(() => import('./screens/Analytics').then((m) => ({ default: m.Analytics })));
@@ -30,7 +30,7 @@ export function App() {
             update={update}
             onOpen={(shiftId) => setView({ screen: 'overview', shiftId })}
             onNew={() => {
-              const { data: next, shiftId } = createShift(data, todayIso(), data.team.map((p) => p.id));
+              const { data: next, shiftId } = createShift(data, shiftDateFor(new Date()), data.team.map((p) => p.id));
               update(() => next);
               setView({ screen: 'attendance', shiftId, isNew: true });
             }}
