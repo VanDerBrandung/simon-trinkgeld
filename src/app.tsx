@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { lazy, Suspense } from 'preact/compat';
 import { createShift, deleteShift } from './domain/actions';
 import { useAppData } from './storage/useAppData';
 import { TabBar, type Tab } from './components/TabBar';
@@ -6,17 +7,15 @@ import { ShiftList } from './screens/ShiftList';
 import { Attendance } from './screens/Attendance';
 import { Overview } from './screens/Overview';
 import { Team } from './screens/Team';
-import { Analytics } from './screens/Analytics';
+import { todayIso } from './domain/format';
+
+// Chart.js is only needed on the analytics tab: keep it out of the main bundle.
+const Analytics = lazy(() => import('./screens/Analytics').then((m) => ({ default: m.Analytics })));
 
 type View =
   | { tab: Tab }
   | { screen: 'attendance'; shiftId: string; isNew: boolean }
   | { screen: 'overview'; shiftId: string };
-
-function todayIso(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
 
 export function App() {
   const [data, update] = useAppData();
@@ -37,7 +36,9 @@ export function App() {
             }}
           />
         ) : view.tab === 'analytics' ? (
-          <Analytics />
+          <Suspense fallback={<div class="scroll"><p class="empty muted">Lade …</p></div>}>
+            <Analytics data={data} />
+          </Suspense>
         ) : (
           <Team data={data} update={update} />
         )}
