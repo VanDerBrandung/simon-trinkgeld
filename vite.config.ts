@@ -31,5 +31,5 @@ export default defineConfig({
       workbox: { globPatterns: ['**/*.{js,css,html,png,woff2}'] },
     }),
   ],
-  test: { environment: 'jsdom' },
+  test: { environment: 'node' },
 });
