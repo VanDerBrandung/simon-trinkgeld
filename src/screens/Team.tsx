@@ -24,8 +24,8 @@ export function Team({ data, update }: { data: AppData; update: Update }) {
     <>
       <header class="header">
         <div>
-          <span class="eyebrow">Stammliste</span>
-          <h1>Team</h1>
+          <span class="eyebrow">Team &amp; Positionen</span>
+          <h1>Einstellungen</h1>
         </div>
       </header>
       <div class="scroll">

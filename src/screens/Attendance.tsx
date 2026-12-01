@@ -76,7 +76,7 @@ export function Attendance({ data, update, shiftId, onBack, onNext, onTeam }: Pr
           {rows.length === 0 ? (
             <div class="empty">
               <p class="muted">Noch niemand im Team.</p>
-              <button type="button" class="secondary-button" onClick={onTeam}>Team anlegen</button>
+              <button type="button" class="secondary-button" onClick={onTeam}>Zu den Einstellungen</button>
             </div>
           ) : (
             <ul class="group">

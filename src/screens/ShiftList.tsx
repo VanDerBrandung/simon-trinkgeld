@@ -31,7 +31,7 @@ export function ShiftList({ data, update, onNew, onOpen }: Props) {
         {shifts.length === 0 && (
           <div class="empty">
             <p>Noch keine Schichten.</p>
-            <p class="muted">{data.team.length === 0 ? 'Leg zuerst unter „Team“ die Mitarbeiter an.' : 'Tippe auf +, um eine Schicht anzulegen.'}</p>
+            <p class="muted">{data.team.length === 0 ? 'Leg zuerst unter „Einstellungen“ die Mitarbeiter an.' : 'Tippe auf +, um eine Schicht anzulegen.'}</p>
           </div>
         )}
         <ul class="card-list">
