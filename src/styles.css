@@ -13,7 +13,7 @@
   -webkit-text-size-adjust: 100%;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--bg); }
+html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; overscroll-behavior: none; }
 
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -24,8 +24,9 @@ h1, h2, p { margin: 0; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .muted { color: var(--muted); }
 
-.screen { display: flex; flex-direction: column; height: 100dvh; max-width: 640px; margin: 0 auto; }
-.scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px 16px 24px; display: flex; flex-direction: column; gap: 18px; }
+.screen { position: fixed; inset: 0; display: flex; flex-direction: column; max-width: 640px; margin: 0 auto; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 8px 16px 24px; display: flex; flex-direction: column; gap: 18px; }
+.scroll > * { flex-shrink: 0; }
 
 .header { padding: calc(env(safe-area-inset-top) + 24px) 20px 12px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .header.compact { padding-top: 0; }
@@ -78,21 +79,24 @@ h1, h2, p { margin: 0; }
 .total-input input { width: 100%; min-width: 0; border: 0; background: transparent; color: var(--bg); padding: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.8px; font-variant-numeric: tabular-nums; }
 .total-input input:focus { outline: none; }
 
-.entry-row { padding: 10px 12px 8px 16px; display: flex; flex-direction: column; gap: 4px; }
+.entry-row { padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 10px; }
 .entry-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
 .entry-line .name { font-size: 16px; font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .entry-line .amount { font-size: 17px; }
 .entry-line.second { grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; }
+.entry-line.times-row { grid-template-columns: auto auto; justify-content: space-between; }
 .entry-line.sum { grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; min-height: 48px; padding: 0 12px 0 16px; background: #1f1f1f; }
 .entry-line.sum .name, .entry-line.sum .hours { font-size: 14px; font-weight: 600; color: var(--muted); }
 .entry-line.sum .amount { font-size: 15px; }
 .check-label { margin-left: 8px; padding: 2px 6px; border-radius: 6px; background: var(--surface-2); color: #e8a39a; font-size: 11px; font-weight: 600; vertical-align: 2px; }
-.position-select { min-width: 0; width: 100%; height: 44px; border: 0; border-radius: 10px; background: var(--surface-2); color: var(--text); padding: 0 8px; font-size: 15px; text-overflow: ellipsis; }
-.times { display: inline-flex; align-items: center; gap: 2px; color: var(--muted); }
-.times .time-field { width: 66px; height: 44px; border: 0; border-radius: 10px; background: var(--surface-2); color: var(--text); padding: 0 4px; font-size: 15px; font-variant-numeric: tabular-nums; text-align: center; }
+.select-wrap { position: relative; }
+.select-wrap svg { position: absolute; right: 14px; top: 14px; pointer-events: none; color: var(--muted); }
+.position-select { width: 100%; height: 44px; border: 0; border-radius: 10px; background: var(--surface-2); color: var(--text); padding: 0 40px 0 14px; font-size: 16px; text-overflow: ellipsis; appearance: none; -webkit-appearance: none; }
+.times { display: inline-flex; align-items: center; gap: 8px; color: var(--icon-muted); }
+.times .time-field { width: 104px; height: 44px; border: 0; border-radius: 10px; background: var(--surface-2); color: var(--text); padding: 0 8px; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: center; }
 .time-field::-webkit-date-and-time-value { text-align: center; }
 .time-field::-webkit-calendar-picker-indicator { display: none; }
-.hours { min-width: 52px; text-align: right; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hours { min-width: 52px; text-align: right; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .time-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .number-field.is-invalid { box-shadow: inset 0 0 0 2px #e8a39a; }
 

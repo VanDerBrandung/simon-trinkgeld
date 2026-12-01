@@ -9,7 +9,7 @@ import type { Update } from '../storage/useAppData';
 import { NumberField } from '../components/NumberField';
 import { TimeField } from '../components/TimeField';
 import { ExportSheet } from '../components/ExportSheet';
-import { BackIcon, ShareIcon } from '../components/Icons';
+import { BackIcon, ShareIcon, ChevronDownIcon } from '../components/Icons';
 
 type Props = { data: AppData; update: Update; shiftId: string; onPeople: () => void; onDone: () => void };
 
@@ -81,7 +81,15 @@ export function Overview({ data, update, shiftId, onPeople, onDone }: Props) {
                 </span>
                 <span class="amount">{formatEuro(shares[i])}</span>
               </div>
-              <div class="entry-line second">
+              <div class="entry-line times-row">
+                <span class="times">
+                  <TimeField aria-label={`Beginn ${e.name}`} value={e.start} onCommit={(v) => updateTimes(e.personId, 'start', v)} />
+                  <span aria-hidden="true">–</span>
+                  <TimeField aria-label={`Ende ${e.name}`} value={e.end} onCommit={(v) => updateTimes(e.personId, 'end', v)} />
+                </span>
+                <span class="hours">{formatMinutesAsHours(entryMinutes(e))} Std.</span>
+              </div>
+              <div class="select-wrap">
                 <select
                   class="position-select"
                   aria-label={`Position ${e.name}`}
@@ -96,12 +104,7 @@ export function Overview({ data, update, shiftId, onPeople, onDone }: Props) {
                     <option key={p.id} value={p.id}>{p.name}</option>
                   ))}
                 </select>
-                <span class="times">
-                  <TimeField aria-label={`Beginn ${e.name}`} value={e.start} onCommit={(v) => updateTimes(e.personId, 'start', v)} />
-                  <span aria-hidden="true">–</span>
-                  <TimeField aria-label={`Ende ${e.name}`} value={e.end} onCommit={(v) => updateTimes(e.personId, 'end', v)} />
-                </span>
-                <span class="hours">{formatMinutesAsHours(entryMinutes(e))} Std.</span>
+                <ChevronDownIcon />
               </div>
             </li>
           ))}

@@ -1,11 +1,11 @@
-import { CalendarIcon, ChartIcon, PeopleIcon } from './Icons';
+import { CalendarIcon, ChartIcon, SettingsIcon } from './Icons';
 
 export type Tab = 'shifts' | 'analytics' | 'team';
 
 const TABS: { tab: Tab; label: string; Icon: () => preact.JSX.Element }[] = [
   { tab: 'shifts', label: 'Schichten', Icon: CalendarIcon },
   { tab: 'analytics', label: 'Auswertung', Icon: ChartIcon },
-  { tab: 'team', label: 'Team', Icon: PeopleIcon },
+  { tab: 'team', label: 'Einstellungen', Icon: SettingsIcon },
 ];
 
 export function TabBar({ active, onSelect }: { active: Tab; onSelect: (t: Tab) => void }) {
