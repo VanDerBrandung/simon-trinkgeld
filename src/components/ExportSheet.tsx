@@ -1,12 +1,16 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { Shift } from '../domain/types';
 import { formatDate } from '../domain/format';
 import { exportFileName, shiftToCsv } from '../export/csv';
-import { shiftToPdf } from '../export/pdf';
+import { preloadPdfLibs, shiftToPdf } from '../export/pdf';
 import { shareOrDownload } from '../export/share';
 
 export function ExportSheet({ shift, onClose }: { shift: Shift; onClose: () => void }) {
   const [busy, setBusy] = useState<'csv' | 'pdf' | null>(null);
+
+  useEffect(() => {
+    preloadPdfLibs().catch(() => {});
+  }, []);
 
   async function run(kind: 'csv' | 'pdf') {
     setBusy(kind);

@@ -2,9 +2,19 @@ import { allocate } from '../domain/allocate';
 import { formatDate, formatEuro, formatHours } from '../domain/format';
 import type { Shift } from '../domain/types';
 
+const loadLibs = () => Promise.all([import('jspdf'), import('jspdf-autotable')]);
+
+/**
+ * Warms the jsPDF chunks. Called when the export sheet opens so that the PDF can be
+ * built and handed to the iOS share sheet quickly, while the tap still counts as a user gesture.
+ */
+export async function preloadPdfLibs(): Promise<void> {
+  await loadLibs();
+}
+
 /** Builds the shift PDF (A4, monochrome, everyone on one page). jsPDF is loaded on demand. */
 export async function shiftToPdf(shift: Shift): Promise<Blob> {
-  const [{ jsPDF }, { autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
+  const [{ jsPDF }, { autoTable }] = await loadLibs();
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   const shares = allocate(shift.totalCents, shift.entries.map((e) => e.hours));
   const totalHours = shift.entries.reduce((a, e) => a + e.hours, 0);
