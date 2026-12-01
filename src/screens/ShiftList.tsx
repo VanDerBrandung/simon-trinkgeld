@@ -1,0 +1,67 @@
+import { useState } from 'preact/hooks';
+import type { AppData } from '../domain/types';
+import { deleteShift, sortedShifts } from '../domain/actions';
+import { formatDate, formatEuro, formatHours } from '../domain/format';
+import type { Update } from '../storage/useAppData';
+import { ChevronIcon, PlusIcon, TrashIcon } from '../components/Icons';
+
+type Props = { data: AppData; update: Update; onNew: () => void; onOpen: (shiftId: string) => void };
+
+export function ShiftList({ data, update, onNew, onOpen }: Props) {
+  const [editing, setEditing] = useState(false);
+  const shifts = sortedShifts(data);
+
+  return (
+    <>
+      <header class="header">
+        <div>
+          <span class="eyebrow">Trinkgeld</span>
+          <h1>Schichten</h1>
+        </div>
+        <div class="header-actions">
+          {shifts.length > 0 && (
+            <button type="button" class="link" onClick={() => setEditing(!editing)}>{editing ? 'Fertig' : 'Bearbeiten'}</button>
+          )}
+          <button type="button" class="round-button" aria-label="Neue Schicht" onClick={onNew}><PlusIcon /></button>
+        </div>
+      </header>
+      <div class="scroll">
+        {shifts.length === 0 && (
+          <div class="empty">
+            <p>Noch keine Schichten.</p>
+            <p class="muted">{data.team.length === 0 ? 'Leg zuerst unter „Team“ die Mitarbeiter an.' : 'Tippe auf +, um eine Schicht anzulegen.'}</p>
+          </div>
+        )}
+        <ul class="card-list">
+          {shifts.map((s) => {
+            const hours = s.entries.reduce((a, e) => a + e.hours, 0);
+            return (
+              <li key={s.id} class="shift-row">
+                <button type="button" class="shift-card" onClick={() => onOpen(s.id)}>
+                  <span class="shift-main">
+                    <strong>{formatDate(s.date)}</strong>
+                    <small>{s.entries.length} {s.entries.length === 1 ? 'Person' : 'Personen'} · {formatHours(hours)} Std.</small>
+                  </span>
+                  <span class="amount">{formatEuro(s.totalCents)}</span>
+                  <ChevronIcon />
+                </button>
+                {editing && (
+                  <button
+                    type="button"
+                    class="icon-button danger"
+                    aria-label={`Schicht vom ${formatDate(s.date)} löschen`}
+                    onClick={() => {
+                      if (confirm(`Schicht vom ${formatDate(s.date)} löschen?`)) update((d) => deleteShift(d, s.id));
+                    }}
+                  >
+                    <TrashIcon />
+                  </button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </>
+  );
+}

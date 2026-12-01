@@ -1,0 +1,74 @@
+import type { AppData } from '../domain/types';
+import { setAttendance, setShiftDate } from '../domain/actions';
+import type { Update } from '../storage/useAppData';
+import { BackIcon, CheckIcon } from '../components/Icons';
+
+type Props = { data: AppData; update: Update; shiftId: string; onBack: () => void; onNext: () => void; onTeam: () => void };
+
+export function Attendance({ data, update, shiftId, onBack, onNext, onTeam }: Props) {
+  const shift = data.shifts.find((s) => s.id === shiftId);
+  if (!shift) return null;
+  const selected = new Set(shift.entries.map((e) => e.personId));
+  // People who are in the shift but no longer in the team stay visible.
+  const formerMembers = shift.entries.filter((e) => !data.team.some((p) => p.id === e.personId));
+  const rows = [...data.team.map((p) => ({ id: p.id, name: p.name })), ...formerMembers.map((e) => ({ id: e.personId, name: e.name }))];
+
+  const toggle = (id: string) => {
+    const next = selected.has(id) ? [...selected].filter((x) => x !== id) : [...selected, id];
+    update((d) => setAttendance(d, shiftId, next));
+  };
+
+  return (
+    <>
+      <div class="nav-bar">
+        <button type="button" class="link back" onClick={onBack}><BackIcon />Schichten</button>
+      </div>
+      <header class="header compact"><h1>Wer arbeitet?</h1></header>
+      <div class="scroll">
+        <div class="field">
+          <label for="shift-date" class="section-label">Datum</label>
+          <input
+            id="shift-date"
+            type="date"
+            class="input"
+            value={shift.date}
+            onChange={(e) => {
+              const v = e.currentTarget.value;
+              if (/^\d{4}-\d{2}-\d{2}$/.test(v)) update((d) => setShiftDate(d, shiftId, v));
+              else e.currentTarget.value = shift.date;
+            }}
+          />
+        </div>
+        <div class="field">
+          <div class="section-label row">
+            <span>Mitarbeiter</span>
+            <span>{selected.size} von {rows.length} ausgewählt</span>
+          </div>
+          {rows.length === 0 ? (
+            <div class="empty">
+              <p class="muted">Noch niemand im Team.</p>
+              <button type="button" class="secondary-button" onClick={onTeam}>Team anlegen</button>
+            </div>
+          ) : (
+            <ul class="group">
+              {rows.map((p) => {
+                const on = selected.has(p.id);
+                return (
+                  <li key={p.id}>
+                    <button type="button" class="check-row" aria-pressed={on} onClick={() => toggle(p.id)}>
+                      <span class={`check${on ? ' on' : ''}`}>{on && <CheckIcon />}</span>
+                      <span>{p.name}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      </div>
+      <div class="footer">
+        <button type="button" class="primary-button" disabled={selected.size === 0} onClick={onNext}>Weiter zu Stunden</button>
+      </div>
+    </>
+  );
+}
