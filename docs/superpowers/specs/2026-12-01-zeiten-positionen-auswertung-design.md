@@ -67,7 +67,7 @@ type Shift = {
 type AppData = { version: 2; team: Person[]; positions: Position[]; shifts: Shift[] };
 ```
 
-- On first start of this version: if `trinkgeld:v1` exists it is removed; data starts empty with the team… **(call: the team list of v1 is carried over, only shifts are discarded – re-typing all names would be pointless)**; positions are seeded `Mainfloor 1`–`Mainfloor 5`, `Boiler 1`–`Boiler 4`.
+- On first start of this version: the team list from `trinkgeld:v1` is carried over, its shifts are discarded and the v1 key is removed **(call: only shifts were to be discarded – re-typing all names would be pointless)**. Positions are seeded `Mainfloor 1`–`Mainfloor 5`, `Boiler 1`–`Boiler 4`.
 - Unreadable v2 data keeps the existing backup behaviour (copy to `trinkgeld:v2:corrupt-<ts>`).
 
 ### Time rules
