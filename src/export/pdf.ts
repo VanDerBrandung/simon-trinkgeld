@@ -1,5 +1,6 @@
-import { allocate } from '../domain/allocate';
-import { formatDate, formatEuro, formatHours } from '../domain/format';
+import { formatDate, formatEuro } from '../domain/format';
+import { entryMinutes, shiftShares } from '../domain/shift';
+import { formatMinutesAsHours } from '../domain/time';
 import type { Shift } from '../domain/types';
 
 const loadLibs = () => Promise.all([import('jspdf'), import('jspdf-autotable')]);
@@ -16,8 +17,9 @@ export async function preloadPdfLibs(): Promise<void> {
 export async function shiftToPdf(shift: Shift): Promise<Blob> {
   const [{ jsPDF }, { autoTable }] = await loadLibs();
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-  const shares = allocate(shift.totalCents, shift.entries.map((e) => e.hours));
-  const totalHours = shift.entries.reduce((a, e) => a + e.hours, 0);
+  const shares = shiftShares(shift);
+  const totalMinutes = shift.entries.reduce((a, e) => a + entryMinutes(e), 0);
+  const totalHours = totalMinutes / 60;
   // jsPDF's standard fonts can't render U+00A0 reliably; use a normal space.
   const euro = (cents: number) => formatEuro(cents).replace(/ /g, ' ');
 
@@ -34,16 +36,22 @@ export async function shiftToPdf(shift: Shift): Promise<Blob> {
   autoTable(doc, {
     startY: 50,
     margin: { left: 20, right: 20 },
-    head: [['Name', 'Stunden', 'Trinkgeld']],
-    body: shift.entries.map((e, i) => [e.name, formatHours(e.hours), euro(shares[i])]),
-    foot: [['Summe', formatHours(totalHours), euro(shares.reduce((a, b) => a + b, 0))]],
+    head: [['Name', 'Position', 'Zeit', 'Stunden', 'Trinkgeld']],
+    body: shift.entries.map((e, i) => [
+      e.name,
+      e.positionName ?? '–',
+      `${e.start}–${e.end}`,
+      formatMinutesAsHours(entryMinutes(e)),
+      euro(shares[i]),
+    ]),
+    foot: [['Summe', '', '', formatMinutesAsHours(totalMinutes), euro(shares.reduce((a, b) => a + b, 0))]],
     theme: 'plain',
     styles: { font: 'helvetica', fontSize: 11, textColor: 20, cellPadding: 2.5 },
     headStyles: { fontStyle: 'bold', lineWidth: { bottom: 0.4 }, lineColor: 20 },
     footStyles: { fontStyle: 'bold', lineWidth: { top: 0.4 }, lineColor: 20 },
-    columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' } },
+    columnStyles: { 3: { halign: 'right' }, 4: { halign: 'right' } },
     didParseCell: (data) => {
-      if (data.section !== 'body' && data.column.index > 0) data.cell.styles.halign = 'right';
+      if (data.section !== 'body' && data.column.index > 2) data.cell.styles.halign = 'right';
     },
   });
 
