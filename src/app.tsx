@@ -53,7 +53,7 @@ export function App() {
           onBack={() => {
             // A freshly created shift that is left without entering anything is discarded.
             const s = data.shifts.find((x) => x.id === view.shiftId);
-            if (view.isNew && s && s.totalCents === 0 && s.entries.every((e) => e.hours === 0)) {
+            if (view.isNew && s && s.totalCents === 0 && s.entries.every((e) => e.positionId === null && e.start === s.defaultStart && e.end === s.defaultEnd)) {
               update((d) => deleteShift(d, view.shiftId));
             }
             setView({ tab: 'shifts' });
