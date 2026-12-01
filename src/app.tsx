@@ -6,6 +6,7 @@ import { ShiftList } from './screens/ShiftList';
 import { Attendance } from './screens/Attendance';
 import { Overview } from './screens/Overview';
 import { Team } from './screens/Team';
+import { Analytics } from './screens/Analytics';
 
 type View =
   | { tab: Tab }
@@ -35,6 +36,8 @@ export function App() {
               setView({ screen: 'attendance', shiftId, isNew: true });
             }}
           />
+        ) : view.tab === 'analytics' ? (
+          <Analytics />
         ) : (
           <Team data={data} update={update} />
         )}
