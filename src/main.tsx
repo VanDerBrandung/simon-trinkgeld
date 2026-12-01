@@ -6,4 +6,6 @@ import '@fontsource/montserrat/latin-700.css';
 import './styles.css';
 import { App } from './app';
 
+void navigator.storage?.persist?.();
+
 render(<App />, document.getElementById('app')!);
