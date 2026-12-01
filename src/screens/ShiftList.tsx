@@ -17,7 +17,7 @@ export function ShiftList({ data, update, onNew, onOpen }: Props) {
     <>
       <header class="header">
         <div>
-          <span class="eyebrow">Trinkgeld</span>
+          <span class="eyebrow">Schichtbuch</span>
           <h1>Schichten</h1>
         </div>
         <div class="header-actions">

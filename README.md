@@ -1,6 +1,6 @@
-# Trinkgeld
+# Schichtbuch – Schichtplanung & Auswertung
 
-Kleine iPhone-Web-App (PWA), die das Trinkgeld einer Schicht nach Arbeitsstunden auf alle verteilt, die gearbeitet haben.
+Kleine iPhone-Web-App (PWA) für die Schichtleitung: Schichten mit Beginn, Ende und Position erfassen, das Trinkgeld nach Arbeitszeit verteilen und auswerten, wer wie oft wo gearbeitet hat. Auf dem Home-Bildschirm heißt sie „Schichtbuch“.
 
 - Team-Stammliste: hinzufügen, entfernen, per Ziehen sortieren
 - Optionale Positionen (Standard: Mainfloor 1–5, Boiler 1–4), pflegbar unter Team → Positionen

@@ -13,9 +13,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png'],
       manifest: {
-        name: 'Trinkgeld',
-        short_name: 'Trinkgeld',
-        description: 'Trinkgeld einer Schicht nach Arbeitsstunden verteilen',
+        name: 'Schichtplanung & Auswertung',
+        short_name: 'Schichtbuch',
+        description: 'Schichten mit Zeiten und Positionen erfassen, Trinkgeld nach Arbeitszeit verteilen und auswerten',
         lang: 'de',
         start_url: base,
         scope: base,
@@ -25,7 +25,7 @@ export default defineConfig({
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: { globPatterns: ['**/*.{js,css,html,png,woff2}'] },
