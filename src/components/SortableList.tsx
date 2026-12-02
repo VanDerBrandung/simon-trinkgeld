@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'preact/hooks';
-import Sortable from 'sortablejs';
+import { useRef } from 'preact/hooks';
 import { HandleIcon, TrashIcon } from './Icons';
+import { useSortable } from './useSortable';
 
 export function SortableList<T extends { id: string; name: string }>({
   items,
@@ -16,26 +16,7 @@ export function SortableList<T extends { id: string; name: string }>({
   confirmText: (item: T) => string;
 }) {
   const listRef = useRef<HTMLUListElement>(null);
-  const moveRef = useRef(onMove);
-  moveRef.current = onMove;
-  const hasItems = items.length > 0;
-
-  useEffect(() => {
-    if (!listRef.current) return;
-    const sortable = Sortable.create(listRef.current, {
-      handle: '.drag-handle',
-      animation: 150,
-      ghostClass: 'drag-ghost',
-      onEnd: ({ from, item, oldIndex, newIndex }) => {
-        if (oldIndex === undefined || newIndex === undefined || oldIndex === newIndex) return;
-        // Undo Sortable's DOM move and let Preact re-render from state.
-        from.removeChild(item);
-        from.insertBefore(item, from.children[oldIndex] ?? null);
-        moveRef.current(oldIndex, newIndex);
-      },
-    });
-    return () => sortable.destroy();
-  }, [hasItems]);
+  useSortable(listRef, onMove, { active: items.length > 0 });
 
   return (
     <ul class="group" ref={listRef}>

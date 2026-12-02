@@ -2,7 +2,8 @@
 
 Kleine iPhone-Web-App (PWA) für die Schichtleitung: Schichten mit Beginn, Ende und Position erfassen, das Trinkgeld nach Arbeitszeit verteilen und auswerten, wer wie oft wo gearbeitet hat. Auf dem Home-Bildschirm heißt sie „Schichtbuch“.
 
-- Team-Stammliste: hinzufügen, entfernen, per Ziehen sortieren
+- Team-Stammliste: hinzufügen, entfernen, per Ziehen sortieren (Standard-Reihenfolge für neue Schichten)
+- Reihenfolge pro Schicht: beim Anlegen („Wer arbeitet?“) und in der Übersicht per Ziehen änderbar; wird mit der Schicht gespeichert und ändert die Team-Reihenfolge nicht
 - Optionale Positionen (Standard: Mainfloor 1–5, Boiler 1–4), pflegbar unter Einstellungen → Positionen
 - Schicht: Datum frei wählbar, abhaken wer da war, pro Person Beginn und Ende eintragen (auch über Mitternacht, z. B. 22:00–06:00) und optional eine Position wählen
 - Gesamttrinkgeld eintragen → Anteile werden live berechnet (nur nach Arbeitszeit in Minuten, auf den Cent gerundet, Summe stimmt immer exakt)

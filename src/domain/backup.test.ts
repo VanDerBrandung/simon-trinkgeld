@@ -106,3 +106,16 @@ describe('backup reminder', () => {
     expect(daysSince('2026-12-01T08:00:00.000Z', now)).toBe(0);
   });
 });
+
+describe('backup with per-shift order', () => {
+  test('keeps a saved person order and still accepts shifts without one', () => {
+    const withOrder: AppData = { ...local, shifts: [{ ...local.shifts[0], personOrder: ['p2', 'p1'] }] };
+    expect(parseBackup(createBackup(withOrder, now))).toEqual({ ok: true, data: withOrder });
+    expect(parseBackup(createBackup(local, now)).ok).toBe(true);
+  });
+
+  test('rejects a person order that is not a list of ids', () => {
+    const bad = JSON.stringify({ app: 'schichtbuch', kind: 'backup', version: 2, data: { ...local, shifts: [{ ...local.shifts[0], personOrder: [1, 2] }] } });
+    expect(parseBackup(bad).ok).toBe(false);
+  });
+});

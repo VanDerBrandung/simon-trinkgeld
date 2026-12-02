@@ -32,7 +32,8 @@ const isEntry = (v: unknown): v is ShiftEntry =>
 const isShift = (v: unknown): v is Shift =>
   isObj(v) && isStr(v.id) && isStr(v.date) && isStr(v.defaultStart) && isStr(v.defaultEnd)
   && typeof v.totalCents === 'number' && Number.isFinite(v.totalCents)
-  && isStr(v.createdAt) && isStr(v.updatedAt) && Array.isArray(v.entries) && v.entries.every(isEntry);
+  && isStr(v.createdAt) && isStr(v.updatedAt) && Array.isArray(v.entries) && v.entries.every(isEntry)
+  && (v.personOrder === undefined || (Array.isArray(v.personOrder) && v.personOrder.every(isStr)));
 
 /** Reads a backup file. Anything that is not a complete Schichtbuch backup is rejected. */
 export function parseBackup(text: string): ParseResult {
