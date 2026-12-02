@@ -85,16 +85,68 @@ export function createShift(d: AppData, date: string, personIds: string[]): { da
   const { start, end } = lastDefaults(d);
   const entries = d.team.filter((p) => personIds.includes(p.id)).map((p) => newEntry(p, start, end));
   const shift: Shift = {
-    id, date, defaultStart: start, defaultEnd: end, totalCents: 0, entries, createdAt: stamp, updatedAt: stamp,
+    id, date, defaultStart: start, defaultEnd: end, totalCents: 0, entries,
+    personOrder: d.team.map((p) => p.id), createdAt: stamp, updatedAt: stamp,
   };
   return { data: { ...d, shifts: [...d.shifts, shift] }, shiftId: id };
 }
 
-/** Sets who worked. Keeps existing entries (times, position, name snapshot), adds newcomers with the shift defaults, orders by current team order. */
+/**
+ * People shown for a shift, in the shift's own order: its saved order first, then
+ * team members added later (team order), then former members who worked it.
+ */
+export function shiftPeople(d: AppData, s: Shift): { id: string; name: string }[] {
+  const names = new Map<string, string>();
+  for (const e of s.entries) names.set(e.personId, e.name);
+  for (const p of d.team) names.set(p.id, p.name);
+  const order: string[] = [];
+  const seen = new Set<string>();
+  const push = (id: string) => {
+    if (names.has(id) && !seen.has(id)) { seen.add(id); order.push(id); }
+  };
+  (s.personOrder ?? []).forEach(push);
+  d.team.forEach((p) => push(p.id));
+  s.entries.forEach((e) => push(e.personId));
+  return order.map((id) => ({ id, name: names.get(id)! }));
+}
+
+function withOrder(s: Shift, order: string[]): Shift {
+  const rank = new Map(order.map((id, i) => [id, i]));
+  const entries = s.entries.slice().sort((a, b) => (rank.get(a.personId) ?? Infinity) - (rank.get(b.personId) ?? Infinity));
+  return { ...s, personOrder: order, entries };
+}
+
+/** Moves a person within the shift's list (everyone shown for the shift, working or not). The team order is not touched. */
+export function moveShiftPerson(d: AppData, shiftId: string, from: number, to: number): AppData {
+  const shift = d.shifts.find((s) => s.id === shiftId);
+  if (!shift) return d;
+  const order = shiftPeople(d, shift).map((p) => p.id);
+  const [moved] = order.splice(from, 1);
+  if (moved === undefined) return d;
+  order.splice(to, 0, moved);
+  return updateShift(d, shiftId, (s) => withOrder(s, order));
+}
+
+/** Moves a working person among the shift's entries; people not working keep their places in the shift order. */
+export function moveShiftEntry(d: AppData, shiftId: string, from: number, to: number): AppData {
+  const shift = d.shifts.find((s) => s.id === shiftId);
+  if (!shift) return d;
+  const working = shift.entries.map((e) => e.personId);
+  const [moved] = working.splice(from, 1);
+  if (moved === undefined) return d;
+  working.splice(to, 0, moved);
+  const workingSet = new Set(working);
+  let next = 0;
+  const order = shiftPeople(d, shift).map((p) => p.id).map((id) => (workingSet.has(id) ? working[next++] : id));
+  return updateShift(d, shiftId, (s) => withOrder(s, order));
+}
+
+/** Sets who worked. Keeps existing entries (times, position, name snapshot), adds newcomers with the shift defaults, orders by the shift's own order. */
 export function setAttendance(d: AppData, shiftId: string, personIds: string[]): AppData {
   return updateShift(d, shiftId, (s) => {
     const existing = new Map(s.entries.map((e) => [e.personId, e]));
-    const teamOrder = new Map(d.team.map((p, i) => [p.id, i]));
+    const order = shiftPeople(d, s).map((p) => p.id);
+    const rank = new Map(order.map((id, i) => [id, i]));
     const entries = personIds
       .map((id) => {
         const kept = existing.get(id);
@@ -103,7 +155,7 @@ export function setAttendance(d: AppData, shiftId: string, personIds: string[]):
         return p ? newEntry(p, s.defaultStart, s.defaultEnd) : undefined;
       })
       .filter((e): e is ShiftEntry => e !== undefined)
-      .sort((a, b) => (teamOrder.get(a.personId) ?? Infinity) - (teamOrder.get(b.personId) ?? Infinity));
+      .sort((a, b) => (rank.get(a.personId) ?? Infinity) - (rank.get(b.personId) ?? Infinity));
     return { ...s, entries };
   });
 }

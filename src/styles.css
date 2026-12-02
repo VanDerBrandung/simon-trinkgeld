@@ -162,3 +162,8 @@ h1, h2, p { margin: 0; }
 .form-error { color: #e8a39a; font-size: 14px; padding: 0 4px; }
 .form-info { color: var(--text); font-size: 14px; padding: 0 4px; }
 .backup-last { font-size: 14px; font-weight: 600; padding: 0 4px; }
+.check-item { display: flex; align-items: center; }
+.check-item .check-row { flex: 1; min-width: 0; }
+.check-item .drag-handle { margin-right: 6px; }
+.drag-handle.inline { width: 28px; height: 32px; margin-left: -8px; vertical-align: middle; }
+.entry-line .name { display: flex; align-items: center; gap: 2px; }

@@ -1,6 +1,6 @@
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import type { AppData, ShiftEntry } from '../domain/types';
-import { setEntryPosition, setEntryTimes, setTotal } from '../domain/actions';
+import { moveShiftEntry, setEntryPosition, setEntryTimes, setTotal } from '../domain/actions';
 import { entryMinutes, shiftMinutes, shiftShares } from '../domain/shift';
 import { formatMinutesAsHours, needsCheck } from '../domain/time';
 import { formatDate, formatEuro } from '../domain/format';
@@ -9,7 +9,8 @@ import type { Update } from '../storage/useAppData';
 import { NumberField } from '../components/NumberField';
 import { TimeField } from '../components/TimeField';
 import { ExportSheet } from '../components/ExportSheet';
-import { BackIcon, ShareIcon, ChevronDownIcon } from '../components/Icons';
+import { BackIcon, ShareIcon, ChevronDownIcon, HandleIcon } from '../components/Icons';
+import { useSortable } from '../components/useSortable';
 
 type Props = { data: AppData; update: Update; shiftId: string; onPeople: () => void; onDone: () => void };
 
@@ -26,7 +27,10 @@ function positionOptions(data: AppData, e: ShiftEntry): { id: string; name: stri
 
 export function Overview({ data, update, shiftId, onPeople, onDone }: Props) {
   const [exporting, setExporting] = useState(false);
+  const listRef = useRef<HTMLUListElement>(null);
   const shift = data.shifts.find((s) => s.id === shiftId);
+  const canSort = (shift?.entries.length ?? 0) > 1;
+  useSortable(listRef, (from, to) => update((d) => moveShiftEntry(d, shiftId, from, to)), { draggable: '.entry-row', active: canSort });
   if (!shift) return null;
 
   const shares = shiftShares(shift);
@@ -71,11 +75,12 @@ export function Overview({ data, update, shiftId, onPeople, onDone }: Props) {
           </small>
         </div>
 
-        <ul class="group">
+        <ul class="group" ref={listRef}>
           {shift.entries.map((e, i) => (
             <li key={e.personId} class="entry-row">
               <div class="entry-line">
                 <span class="name">
+                  {canSort && <span class="drag-handle inline" aria-hidden="true"><HandleIcon /></span>}
                   {e.name}
                   {needsCheck(e.start, e.end) && <span class="check-label">Zeit prüfen</span>}
                 </span>

@@ -22,6 +22,11 @@ export type Shift = {
   defaultEnd: string;
   totalCents: number;
   entries: ShiftEntry[];
+  /**
+   * Display order of people for this shift (person ids, incl. people not working it).
+   * Starts as the team order; missing on shifts saved before per-shift ordering existed.
+   */
+  personOrder?: string[];
   createdAt: string;
   updatedAt: string;
 };

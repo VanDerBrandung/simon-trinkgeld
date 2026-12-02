@@ -1,18 +1,21 @@
+import { useRef } from 'preact/hooks';
 import type { AppData } from '../domain/types';
-import { setAttendance, setShiftDate, setShiftDefaults } from '../domain/actions';
+import { moveShiftPerson, setAttendance, setShiftDate, setShiftDefaults, shiftPeople } from '../domain/actions';
 import type { Update } from '../storage/useAppData';
-import { BackIcon, CheckIcon } from '../components/Icons';
+import { BackIcon, CheckIcon, HandleIcon } from '../components/Icons';
+import { useSortable } from '../components/useSortable';
 import { TimeField } from '../components/TimeField';
 
 type Props = { data: AppData; update: Update; shiftId: string; onBack: () => void; onNext: () => void; onTeam: () => void };
 
 export function Attendance({ data, update, shiftId, onBack, onNext, onTeam }: Props) {
+  const listRef = useRef<HTMLUListElement>(null);
   const shift = data.shifts.find((s) => s.id === shiftId);
+  // Shift order (defaults to the team order); people who left the team but worked the shift stay visible.
+  const rows = shift ? shiftPeople(data, shift) : [];
+  useSortable(listRef, (from, to) => update((d) => moveShiftPerson(d, shiftId, from, to)), { active: rows.length > 1 });
   if (!shift) return null;
   const selected = new Set(shift.entries.map((e) => e.personId));
-  // People who are in the shift but no longer in the team stay visible.
-  const formerMembers = shift.entries.filter((e) => !data.team.some((p) => p.id === e.personId));
-  const rows = [...data.team.map((p) => ({ id: p.id, name: p.name })), ...formerMembers.map((e) => ({ id: e.personId, name: e.name }))];
 
   const toggle = (id: string) => {
     const next = selected.has(id) ? [...selected].filter((x) => x !== id) : [...selected, id];
@@ -79,19 +82,23 @@ export function Attendance({ data, update, shiftId, onBack, onNext, onTeam }: Pr
               <button type="button" class="secondary-button" onClick={onTeam}>Zu den Einstellungen</button>
             </div>
           ) : (
-            <ul class="group">
+            <ul class="group" ref={listRef}>
               {rows.map((p) => {
                 const on = selected.has(p.id);
                 return (
-                  <li key={p.id}>
+                  <li key={p.id} class="check-item">
                     <button type="button" class="check-row" aria-pressed={on} onClick={() => toggle(p.id)}>
                       <span class={`check${on ? ' on' : ''}`}>{on && <CheckIcon />}</span>
                       <span>{p.name}</span>
                     </button>
+                    {rows.length > 1 && <span class="drag-handle" aria-hidden="true"><HandleIcon /></span>}
                   </li>
                 );
               })}
             </ul>
+          )}
+          {rows.length > 1 && (
+            <p class="hint">Zum Sortieren am Griff ziehen. Die Reihenfolge gilt nur für diese Schicht – die Standard-Reihenfolge legst du unter Einstellungen fest.</p>
           )}
         </div>
       </div>
